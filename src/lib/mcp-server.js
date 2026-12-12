@@ -1,17 +1,8 @@
-import {
-  clerkInstrumentHandler,
-  clerkInstrumentServer,
-  isClerkAuthInfo,
-} from "@clerk/mcp-tools/next";
 import { createMcpHandler } from "mcp-handler";
-
-async function defaultGetClerkClient() {
-  const { clerkClient } = await import("@clerk/nextjs/server");
-  return clerkClient();
-}
 import { z } from "zod";
 import { PLATFORMS } from "@/constants";
-import { mcpAuthOptions } from "@/lib/mcp";
+import { authenticateApiKey } from "@/lib/api-key-service";
+import { extractApiKeyFromRequest } from "@/lib/mcp";
 import {
   createUserTransaction,
   deleteUserTransaction,
@@ -21,6 +12,11 @@ import {
   listTransactions,
   updateUserTransaction,
 } from "@/lib/transactions-service";
+
+async function defaultGetClerkClient() {
+  const { clerkClient } = await import("@clerk/nextjs/server");
+  return clerkClient();
+}
 
 const platformValues = PLATFORMS.map((p) => p.value);
 
@@ -32,35 +28,48 @@ function jsonResult(data, isError = false) {
 }
 
 function requireAuthenticatedUser(ctx) {
-  const authInfo = ctx?.http?.authInfo;
-  if (!isClerkAuthInfo(authInfo) || !authInfo.extra?.userId) {
+  const userId = ctx?.http?.authInfo?.extra?.userId;
+  if (!userId || typeof userId !== "string") {
     return {
       errorResponse: jsonResult(
         {
           success: false,
-          error: "Unauthorized: Valid Clerk authentication is required.",
+          error: "Unauthorized: Valid MCP API key is required.",
         },
         true
       ),
     };
   }
-  return { userId: authInfo.extra.userId };
+  return { userId };
 }
 
 export const mcpCorsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers":
-    "Authorization, Content-Type, Mcp-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id",
+    "Authorization, x-api-key, Content-Type, Mcp-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id",
   "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id",
 };
 
+function unauthorizedResponse(error, message) {
+  return Response.json(
+    { error, message },
+    {
+      status: 401,
+      headers: {
+        ...mcpCorsHeaders,
+        "WWW-Authenticate": `Bearer realm="FundTracker MCP", error="${error}"`,
+      },
+    }
+  );
+}
+
 /**
- * Creates the stateless FundTracker MCP route handler with Clerk OAuth protection.
+ * Creates the stateless FundTracker MCP route handler with per-user API key authentication.
  * Each incoming HTTP request is served by a fresh McpServer/transport instance via `createMcpHandler`.
  */
 export function createFundTrackerMcpRoute({
-  authOptions = mcpAuthOptions,
+  verifyApiKey = authenticateApiKey,
   getClerkClient = defaultGetClerkClient,
   services = {
     listTransactions,
@@ -74,14 +83,12 @@ export function createFundTrackerMcpRoute({
 } = {}) {
   const handler = createMcpHandler(
     (server) => {
-      clerkInstrumentServer(server);
-
       server.registerTool(
         "whoami",
         {
           title: "Who Am I",
           description:
-            "Returns the authenticated Clerk user's ID, name, and primary email address.",
+            "Returns the authenticated user's ID, name, and primary email address.",
           inputSchema: z.object({}),
         },
         async (_args, ctx) => {
@@ -495,10 +502,34 @@ export function createFundTrackerMcpRoute({
     }
   );
 
-  const authedRoute = clerkInstrumentHandler(handler, authOptions);
+  return async function apiKeyAuthedHandler(req) {
+    const rawKey = extractApiKeyFromRequest(req);
+    if (!rawKey) {
+      return unauthorizedResponse(
+        "missing_api_key",
+        "API key required. Send Authorization: Bearer <api_key> or x-api-key header."
+      );
+    }
 
-  return async function corsAuthedHandler(req) {
-    const response = await authedRoute(req);
+    const authResult = await verifyApiKey(rawKey, req);
+    if (!authResult?.userId) {
+      return unauthorizedResponse(
+        "invalid_api_key",
+        "Invalid or revoked MCP API key."
+      );
+    }
+
+    req.auth = {
+      token: rawKey,
+      clientId: authResult.keyId || authResult.userId,
+      scopes: ["mcp:full"],
+      extra: {
+        userId: authResult.userId,
+        keyPrefix: authResult.keyPrefix || null,
+      },
+    };
+
+    const response = await handler(req);
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(mcpCorsHeaders)) {
       headers.set(name, value);
