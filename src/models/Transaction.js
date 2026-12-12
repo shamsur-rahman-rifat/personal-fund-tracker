@@ -1,7 +1,4 @@
 import mongoose from "mongoose";
-import { PLATFORMS } from "@/constants";
-
-const platformValues = PLATFORMS.map((p) => p.value);
 
 /**
  * Transaction Schema

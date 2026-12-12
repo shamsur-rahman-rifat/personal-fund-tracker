@@ -10,7 +10,7 @@ import TransactionForm from "@/components/transactions/TransactionForm";
  * Button that opens the add transaction modal
  * Used in dashboard header and transactions page
  */
-export default function AddTransactionButton({ label = "Add Transaction" }) {
+export default function AddTransactionButton({ label = "Add Transaction", platforms }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -27,6 +27,7 @@ export default function AddTransactionButton({ label = "Add Transaction" }) {
         size="sm"
       >
         <TransactionForm
+          platforms={platforms}
           onSuccess={() => setIsOpen(false)}
           onCancel={() => setIsOpen(false)}
         />

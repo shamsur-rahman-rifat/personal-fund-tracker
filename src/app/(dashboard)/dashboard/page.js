@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getDashboardData } from "@/actions/transactions";
+import { getUserPlatforms } from "@/actions/platforms";
 import SummaryCards from "@/components/dashboard/SummaryCards";
 import IncomeExpenseChart from "@/components/dashboard/IncomeExpenseChart";
 import PlatformPieChart from "@/components/dashboard/PlatformPieChart";
@@ -24,15 +25,17 @@ export const dynamic = "force-dynamic";
  * Fetches all dashboard data server-side for performance
  */
 export default async function DashboardPage() {
-  const result = await getDashboardData();
+  const [result, platformsResult] = await Promise.all([
+    getDashboardData(),
+    getUserPlatforms(),
+  ]);
+  const platforms = platformsResult.data || [];
 
   if (!result.success) {
     return (
-      <div className="flex items-center justify-center min-h-64">
-        <div className="text-center">
-          <p className="text-rose-500 font-medium">Failed to load dashboard</p>
-          <p className="text-slate-500 text-sm mt-1">{result.message}</p>
-        </div>
+      <div className="card p-8 text-center max-w-md mx-auto mt-8">
+        <p className="text-rose-700 font-semibold">Failed to load dashboard</p>
+        <p className="text-slate-600 text-sm mt-1">{result.message}</p>
       </div>
     );
   }
@@ -56,11 +59,11 @@ export default async function DashboardPage() {
           <h2 className="text-2xl font-bold text-slate-900">
             Financial Overview
           </h2>
-          <p className="text-slate-500 text-sm mt-0.5">
+          <p className="text-slate-600 text-sm mt-0.5">
             Track your income, expenses, and fund flow
           </p>
         </div>
-        <AddTransactionButton />
+        <AddTransactionButton platforms={platforms} />
       </div>
 
       {/* Summary Cards */}
@@ -74,7 +77,7 @@ export default async function DashboardPage() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <IncomeExpenseChart monthlyData={monthlyData} />
-        <PlatformPieChart platformData={platformData} />
+        <PlatformPieChart platformData={platformData} platforms={platforms} />
       </div>
 
       {/* Fund Trend */}

@@ -8,7 +8,14 @@ export default function DashboardLayout({ children }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden">
+    <div className="flex min-h-screen lg:h-screen bg-slate-50 lg:overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-teal-700 focus:text-white focus:rounded-xl focus:text-sm focus:font-semibold"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop Sidebar */}
       <Sidebar />
 
@@ -20,10 +27,13 @@ export default function DashboardLayout({ children }) {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <Navbar onMenuClick={() => setIsMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6">{children}</div>
+      <div className="flex-1 flex flex-col min-w-0 lg:overflow-hidden">
+        <Navbar
+          onMenuClick={() => setIsMobileMenuOpen(true)}
+          isMobileMenuOpen={isMobileMenuOpen}
+        />
+        <main id="main-content" className="flex-1 lg:overflow-y-auto">
+          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 pb-10">{children}</div>
         </main>
       </div>
     </div>

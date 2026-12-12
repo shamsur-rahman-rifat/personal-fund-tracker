@@ -6,9 +6,10 @@ const isProtectedRoute = createRouteMatcher([
   "/dashboard(.*)",
   "/transactions(.*)",
   "/reports(.*)",
+  "/platforms(.*)",
   "/settings(.*)",
   "/api/transactions(.*)",
-  "/api/mcp-key(.*)",
+  "/api/platforms(.*)",
 ]);
 
 // Define public routes accessible without authentication

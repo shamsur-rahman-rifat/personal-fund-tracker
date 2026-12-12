@@ -1,16 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, ArrowUpRight, ArrowDownRight, ArrowLeftRight } from "lucide-react";
 import { formatCurrency, formatDate, truncateText } from "@/utils/formatters";
 import Modal from "@/components/ui/Modal";
 import TransactionForm from "@/components/transactions/TransactionForm";
 import DeleteModal from "@/components/transactions/DeleteModal";
 import EmptyState from "@/components/ui/EmptyState";
-import { ArrowLeftRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export default function TransactionTable({ transactions = [] }) {
+export default function TransactionTable({ transactions = [], platforms }) {
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
@@ -48,8 +47,13 @@ export default function TransactionTable({ transactions = [] }) {
                     {formatDate(tx.transactionDate, { month: "short", day: "numeric", year: "numeric" })}
                   </td>
                   <td className="table-td">
-                    <span className={cn(tx.type === "income" ? "badge-income" : "badge-expense")}>
-                      {tx.type === "income" ? "↑ Income" : "↓ Expense"}
+                    <span className={cn("gap-1", tx.type === "income" ? "badge-income" : "badge-expense")}>
+                      {tx.type === "income" ? (
+                        <ArrowUpRight className="w-3 h-3" />
+                      ) : (
+                        <ArrowDownRight className="w-3 h-3" />
+                      )}
+                      {tx.type === "income" ? "Income" : "Expense"}
                     </span>
                   </td>
                   <td className="table-td">
@@ -57,32 +61,36 @@ export default function TransactionTable({ transactions = [] }) {
                       {tx.platform}
                     </span>
                   </td>
-                  <td className="table-td text-slate-500 max-w-xs">
+                  <td className="table-td text-slate-600 max-w-xs">
                     {truncateText(tx.note, 40) || (
-                      <span className="text-slate-300 italic text-xs">No note</span>
+                      <span className="text-slate-500 italic text-xs">No note</span>
                     )}
                   </td>
                   <td className={cn(
                     "table-td text-right font-semibold whitespace-nowrap tabular-nums",
-                    tx.type === "income" ? "text-emerald-600" : "text-rose-600"
+                    tx.type === "income" ? "text-emerald-700" : "text-rose-700"
                   )}>
                     {tx.type === "income" ? "+" : "-"}{formatCurrency(tx.amount)}
                   </td>
                   <td className="table-td">
                     <div className="flex items-center justify-center gap-1">
                       <button
+                        type="button"
                         onClick={() => setEditingTransaction(tx)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
+                        aria-label="Edit transaction"
+                        className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition-colors"
                         title="Edit"
                       >
-                        <Pencil className="w-4 h-4" />
+                        <Pencil className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => setDeletingId(tx._id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        aria-label="Delete transaction"
+                        className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors"
                         title="Delete"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -97,6 +105,7 @@ export default function TransactionTable({ transactions = [] }) {
         {editingTransaction && (
           <TransactionForm
             transaction={editingTransaction}
+            platforms={platforms}
             onSuccess={() => setEditingTransaction(null)}
             onCancel={() => setEditingTransaction(null)}
           />

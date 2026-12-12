@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getTransactions } from "@/actions/transactions";
+import { getUserPlatforms } from "@/actions/platforms";
 import TransactionTable from "@/components/transactions/TransactionTable";
 import TransactionFilters from "@/components/transactions/TransactionFilters";
 import Pagination from "@/components/transactions/Pagination";
@@ -31,17 +32,21 @@ export default async function TransactionsPage({ searchParams }) {
   const sortBy = params?.sortBy || "transactionDate";
   const sortOrder = params?.sortOrder || "desc";
 
-  const result = await getTransactions({
-    page,
-    type,
-    platform,
-    search,
-    startDate,
-    endDate,
-    sortBy,
-    sortOrder,
-  });
+  const [result, platformsResult] = await Promise.all([
+    getTransactions({
+      page,
+      type,
+      platform,
+      search,
+      startDate,
+      endDate,
+      sortBy,
+      sortOrder,
+    }),
+    getUserPlatforms(),
+  ]);
 
+  const platforms = platformsResult.data || [];
   const { transactions = [], totalCount = 0, totalPages = 0, currentPage = 1 } =
     result.data || {};
 
@@ -59,19 +64,19 @@ export default async function TransactionsPage({ searchParams }) {
               : "No transactions found"}
           </p>
         </div>
-        <AddTransactionButton />
+        <AddTransactionButton platforms={platforms} />
       </div>
 
       {/* Filters - client component for URL manipulation */}
       <Suspense>
-        <TransactionFilters />
+        <TransactionFilters platforms={platforms} />
       </Suspense>
 
       {/* Transaction table */}
       {result.success ? (
         <>
           <Suspense fallback={<TableSkeleton />}>
-            <TransactionTable transactions={transactions} />
+            <TransactionTable transactions={transactions} platforms={platforms} />
           </Suspense>
 
           {/* Pagination */}

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
+import { ArrowRight, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Card, CardTitle } from "@/components/ui/Card";
 import { formatCurrency, formatDate, truncateText } from "@/utils/formatters";
 import { cn } from "@/lib/utils";
 
@@ -10,28 +10,28 @@ import { cn } from "@/lib/utils";
 export default function RecentTransactions({ transactions = [] }) {
   return (
     <Card className="p-0 overflow-hidden">
-      <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div className="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between">
         <CardTitle>Recent Transactions</CardTitle>
         <Link
           href="/transactions"
-          className="text-xs font-medium text-teal-600 hover:text-teal-700 flex items-center gap-1 transition-colors"
+          className="text-xs font-semibold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1 py-1.5 px-2 -mr-2 rounded-lg hover:bg-teal-50 transition-colors"
         >
           View all
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
       </div>
 
       {transactions.length === 0 ? (
-        <div className="py-12 text-center">
-          <p className="text-slate-400 text-sm">
-            No transactions yet. Add your first transaction!
+        <div className="py-12 px-4 text-center">
+          <p className="text-slate-600 text-sm">
+            No transactions yet. Use Add Transaction above to record your first entry.
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-slate-50">
+              <tr className="bg-slate-50 border-b border-slate-200/80">
                 <th className="table-th">Date</th>
                 <th className="table-th">Type</th>
                 <th className="table-th">Platform</th>
@@ -45,7 +45,7 @@ export default function RecentTransactions({ transactions = [] }) {
                   key={tx._id}
                   className="hover:bg-slate-50 transition-colors"
                 >
-                  <td className="table-td whitespace-nowrap">
+                  <td className="table-td whitespace-nowrap text-slate-800">
                     {formatDate(tx.transactionDate, {
                       month: "short",
                       day: "numeric",
@@ -55,10 +55,16 @@ export default function RecentTransactions({ transactions = [] }) {
                   <td className="table-td">
                     <span
                       className={cn(
+                        "gap-1",
                         tx.type === "income" ? "badge-income" : "badge-expense"
                       )}
                     >
-                      {tx.type === "income" ? "↑ Income" : "↓ Expense"}
+                      {tx.type === "income" ? (
+                        <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                      ) : (
+                        <ArrowDownRight className="w-3 h-3" aria-hidden="true" />
+                      )}
+                      {tx.type === "income" ? "Income" : "Expense"}
                     </span>
                   </td>
                   <td className="table-td">
@@ -66,19 +72,19 @@ export default function RecentTransactions({ transactions = [] }) {
                       {tx.platform}
                     </span>
                   </td>
-                  <td className="table-td text-slate-500">
+                  <td className="table-td text-slate-600">
                     {truncateText(tx.note, 30) || (
-                      <span className="text-slate-300 italic">
+                      <span className="text-slate-500 italic">
                         No note
                       </span>
                     )}
                   </td>
                   <td
                     className={cn(
-                      "table-td text-right font-semibold whitespace-nowrap",
+                      "table-td text-right font-semibold whitespace-nowrap tabular-nums",
                       tx.type === "income"
-                        ? "text-emerald-600"
-                        : "text-rose-600"
+                        ? "text-emerald-700"
+                        : "text-rose-700"
                     )}
                   >
                     {tx.type === "income" ? "+" : "-"}

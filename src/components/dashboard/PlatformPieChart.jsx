@@ -66,15 +66,19 @@ function CustomLegend({ payload }) {
 /**
  * Platform distribution pie chart
  */
-export default function PlatformPieChart({ platformData = [] }) {
+export default function PlatformPieChart({ platformData = [], platforms = [] }) {
   const total = platformData.reduce((sum, p) => sum + p.total, 0);
+  const platformMap = new Map(platforms.map((p) => [p.value, p]));
 
-  const chartData = platformData.map((p, i) => ({
-    name: p._id,
-    value: p.total,
-    percentage: total > 0 ? ((p.total / total) * 100).toFixed(1) : 0,
-    color: CHART_COLORS[i % CHART_COLORS.length],
-  }));
+  const chartData = platformData.map((p, i) => {
+    const meta = platformMap.get(p._id);
+    return {
+      name: meta ? `${meta.icon ? meta.icon + " " : ""}${meta.label || p._id}` : p._id,
+      value: p.total,
+      percentage: total > 0 ? ((p.total / total) * 100).toFixed(1) : 0,
+      color: meta?.color || CHART_COLORS[i % CHART_COLORS.length],
+    };
+  });
 
   return (
     <Card>

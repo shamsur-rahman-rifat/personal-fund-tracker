@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.mjs"
+    "lint": "next lint"
   },
   "dependencies": {
     "@clerk/mcp-tools": "^1.1.0",

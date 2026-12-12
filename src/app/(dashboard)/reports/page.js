@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getReportData } from "@/actions/transactions";
+import { getUserPlatforms } from "@/actions/platforms";
 import { getDateRange, formatDateForInput } from "@/utils/formatters";
 import FinancialSummary from "@/components/reports/FinancialSummary";
 import DateRangeSelector from "@/components/reports/DateRangeSelector";
@@ -28,7 +29,11 @@ export default async function ReportsPage({ searchParams }) {
     if (dates.endDate) endDate = formatDateForInput(dates.endDate);
   }
 
-  const result = await getReportData({ startDate, endDate });
+  const [result, platformsResult] = await Promise.all([
+    getReportData({ startDate, endDate }),
+    getUserPlatforms(),
+  ]);
+  const platforms = platformsResult.data || [];
   const { summaryData = [], platformBreakdown = [], dailyData = [], allTransactions = [] } =
     result.data || {};
 
@@ -55,7 +60,7 @@ export default async function ReportsPage({ searchParams }) {
         <>
           <FinancialSummary summaryData={summaryData} />
           <DailyTrendChart dailyData={dailyData} />
-          <PlatformBreakdown platformBreakdown={platformBreakdown} />
+          <PlatformBreakdown platformBreakdown={platformBreakdown} platforms={platforms} />
         </>
       ) : (
         <div className="card p-8 text-center">

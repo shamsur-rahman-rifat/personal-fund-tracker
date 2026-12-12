@@ -38,9 +38,10 @@ export default function Modal({ isOpen, onClose, title, children, className, siz
             <h2 id="modal-title" className="text-lg font-semibold text-slate-900">{title}</h2>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+              aria-label="Close dialog"
+              className="w-10 h-10 -mr-2 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         )}
