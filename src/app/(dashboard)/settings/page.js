@@ -1,6 +1,8 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { UserProfile } from "@clerk/nextjs";
 import { Shield, Database, Palette } from "lucide-react";
+import McpConnectionCard from "@/components/settings/McpConnectionCard";
+import { getMcpResourceUrl } from "@/lib/mcp";
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -64,6 +66,9 @@ export default async function SettingsPage() {
           </div>
         ))}
       </div>
+
+      {/* MCP Server Connection */}
+      <McpConnectionCard fallbackUrl={getMcpResourceUrl()} />
 
       {/* Clerk UserProfile */}
       <div className="card p-0 overflow-hidden">
