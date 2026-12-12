@@ -178,17 +178,17 @@ export async function getDashboardData() {
       .limit(10)
       .lean();
 
-    // Monthly data for bar chart (last 6 months)
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
-    sixMonthsAgo.setDate(1);
-    sixMonthsAgo.setHours(0, 0, 0, 0);
+    // Monthly data for bar chart (last 12 months including current month)
+    const twelveMonthsAgo = new Date();
+    twelveMonthsAgo.setDate(1);
+    twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 11);
+    twelveMonthsAgo.setHours(0, 0, 0, 0);
 
     const monthlyData = await Transaction.aggregate([
       {
         $match: {
           clerkId,
-          transactionDate: { $gte: sixMonthsAgo },
+          transactionDate: { $gte: twelveMonthsAgo },
         },
       },
       {

@@ -81,17 +81,17 @@ export default function PlatformPieChart({ platformData = [], platforms = [] }) 
   });
 
   return (
-    <Card>
+    <Card className="h-full flex flex-col">
       <CardHeader>
         <CardTitle>Platform Distribution</CardTitle>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-600">
           By total volume
         </span>
       </CardHeader>
 
       {chartData.length === 0 ? (
-        <div className="h-56 flex items-center justify-center">
-          <p className="text-slate-400 text-sm">No data available yet</p>
+        <div className="flex-1 min-h-60 flex items-center justify-center">
+          <p className="text-slate-600 text-sm">No data available yet</p>
         </div>
       ) : (
         <>

@@ -74,14 +74,18 @@ export default async function DashboardPage() {
         totalTransactions={totalTransactions}
       />
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <IncomeExpenseChart monthlyData={monthlyData} />
-        <PlatformPieChart platformData={platformData} platforms={platforms} />
+      {/* Fund Trend & Platform Distribution Side-by-Side */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="lg:col-span-7">
+          <FundTrendChart allTransactions={allTransactions} />
+        </div>
+        <div className="lg:col-span-5">
+          <PlatformPieChart platformData={platformData} platforms={platforms} />
+        </div>
       </div>
 
-      {/* Fund Trend */}
-      <FundTrendChart allTransactions={allTransactions} />
+      {/* Income vs Expense (Last 12 Months) */}
+      <IncomeExpenseChart monthlyData={monthlyData} />
 
       {/* Recent Transactions */}
       <RecentTransactions transactions={recentTransactions} />
