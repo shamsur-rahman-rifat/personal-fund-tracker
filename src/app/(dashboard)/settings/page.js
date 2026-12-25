@@ -2,17 +2,21 @@ import { currentUser } from "@clerk/nextjs/server";
 import { UserProfile } from "@clerk/nextjs";
 import { Shield, Database, Palette } from "lucide-react";
 import { getUserPlatforms } from "@/actions/platforms";
+import { listApiKeys } from "@/actions/apiKeys";
 import PlatformManager from "@/components/platforms/PlatformManager";
+import ApiKeyManager from "@/components/settings/ApiKeyManager";
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const [user, platformsResult] = await Promise.all([
+  const [user, platformsResult, apiKeysResult] = await Promise.all([
     currentUser(),
     getUserPlatforms(),
+    listApiKeys(),
   ]);
   const platforms = platformsResult.data || [];
+  const apiKeys = apiKeysResult.data || [];
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl">
@@ -79,6 +83,17 @@ export default async function SettingsPage() {
         <PlatformManager initialPlatforms={platforms} />
       </div>
 
+      {/* MCP API Keys Section */}
+      <div className="space-y-3">
+        <div>
+          <h3 className="text-lg font-semibold text-slate-900">MCP Access</h3>
+          <p className="text-sm text-slate-500">
+            Connect your own MCP client to this dashboard's data
+          </p>
+        </div>
+        <ApiKeyManager initialKeys={apiKeys} />
+      </div>
+
       {/* Clerk UserProfile */}
       <div className="card p-0 overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100">
@@ -87,6 +102,7 @@ export default async function SettingsPage() {
         </div>
         <div className="p-4">
           <UserProfile
+            routing="hash"
             appearance={{
               elements: {
                 rootBox: "w-full",
