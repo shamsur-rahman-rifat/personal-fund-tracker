@@ -124,61 +124,65 @@ export default function IncomeExpenseChart({ monthlyData = [] }) {
           <p className="text-slate-600 text-sm">No transaction data available for the last 12 months yet.</p>
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={320}>
-          <BarChart
-            data={chartData}
-            margin={{ top: 8, right: 8, left: -4, bottom: 0 }}
-            barCategoryGap="22%"
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="#e2e8f0"
-              strokeOpacity={0.8}
-              vertical={false}
-            />
-            <XAxis
-              dataKey="label"
-              tick={{ fontSize: 12, fill: "#475569" }}
-              axisLine={false}
-              tickLine={false}
-              interval={0}
-              angle={-15}
-              textAnchor="end"
-              height={46}
-            />
-            <YAxis
-              tick={{ fontSize: 11, fill: "#475569" }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v) =>
-                v >= 1000 ? `৳${(v / 1000).toFixed(0)}k` : `৳${v}`
-              }
-            />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: "#f1f5f9", opacity: 0.6 }} />
-            <Legend
-              wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
-              formatter={(value) => (
-                <span className="text-slate-700 font-medium capitalize">
-                  {value}
-                </span>
-              )}
-            />
-            <Bar
-              dataKey="income"
-              name="Income"
-              fill="#059669"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={28}
-            />
-            <Bar
-              dataKey="expense"
-              name="Expense"
-              fill="#e11d48"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={28}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+        <div className="overflow-x-auto">
+          <div className="min-w-[560px] sm:min-w-0">
+            <ResponsiveContainer width="100%" height={320}>
+              <BarChart
+                data={chartData}
+                margin={{ top: 8, right: 8, left: -4, bottom: 0 }}
+                barCategoryGap="22%"
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#e2e8f0"
+                  strokeOpacity={0.8}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 12, fill: "#475569" }}
+                  axisLine={false}
+                  tickLine={false}
+                  interval={0}
+                  angle={-15}
+                  textAnchor="end"
+                  height={46}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: "#475569" }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) =>
+                    v >= 1000 ? `৳${(v / 1000).toFixed(0)}k` : `৳${v}`
+                  }
+                />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: "#f1f5f9", opacity: 0.6 }} />
+                <Legend
+                  wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
+                  formatter={(value) => (
+                    <span className="text-slate-700 font-medium capitalize">
+                      {value}
+                    </span>
+                  )}
+                />
+                <Bar
+                  dataKey="income"
+                  name="Income"
+                  fill="#059669"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={28}
+                />
+                <Bar
+                  dataKey="expense"
+                  name="Expense"
+                  fill="#e11d48"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={28}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       )}
     </Card>
   );

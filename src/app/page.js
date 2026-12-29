@@ -24,13 +24,13 @@ export default async function HomePage() {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
         <nav
           aria-label="Primary navigation"
-          className="px-4 sm:px-6 h-16 flex items-center justify-between max-w-7xl mx-auto"
+          className="px-3 sm:px-6 h-16 flex items-center justify-between gap-2 max-w-7xl mx-auto"
         >
-          <Link href="/" className="flex items-center gap-2.5 min-h-[44px]">
-            <div className="w-9 h-9 bg-teal-700 rounded-xl flex items-center justify-center shadow-sm">
-              <TrendingUp className="w-5 h-5 text-white" aria-hidden="true" />
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-h-[44px] min-w-0 shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 bg-teal-700 rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white" aria-hidden="true" />
             </div>
-            <span className="text-slate-900 font-display font-bold text-xl tracking-tight">
+            <span className="text-slate-900 font-display font-bold text-base sm:text-xl tracking-tight truncate">
               FundTracker
             </span>
           </Link>
@@ -44,28 +44,30 @@ export default async function HomePage() {
             </a>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {isSignedIn ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 min-h-[40px] rounded-xl transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 sm:gap-2 bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 min-h-[40px] rounded-xl transition-colors shadow-sm whitespace-nowrap"
               >
-                Open Dashboard
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden xs:inline">Open Dashboard</span>
+                <span className="xs:hidden">Dashboard</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/sign-in"
-                  className="text-slate-700 hover:text-slate-900 text-sm font-medium px-3 min-h-[40px] inline-flex items-center rounded-xl hover:bg-slate-100 transition-colors"
+                  className="text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-medium px-2.5 sm:px-3 min-h-[40px] inline-flex items-center rounded-xl hover:bg-slate-100 transition-colors whitespace-nowrap"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/sign-up"
-                  className="bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 min-h-[40px] inline-flex items-center rounded-xl transition-colors shadow-sm"
+                  className="bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 min-h-[40px] inline-flex items-center rounded-xl transition-colors shadow-sm whitespace-nowrap"
                 >
-                  Create Free Account
+                  <span className="hidden xs:inline">Create Free Account</span>
+                  <span className="xs:hidden">Sign Up</span>
                 </Link>
               </>
             )}
